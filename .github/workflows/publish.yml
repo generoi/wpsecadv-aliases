@@ -26,7 +26,21 @@ jobs:
         with:
           persist-credentials: false
 
+      # The changelog advisories read the releases of private mirror repos.
+      # genero-watchdog-bot is the org-wide read-only app for exactly this;
+      # `owner` makes the token cover every repo, not just this one.
+      - name: Mint a watchdog token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          # genero-watchdog-bot, app id 4435941, installation 150091135
+          client-id: Iv23liz33BWq0KR7KZMS
+          private-key: ${{ secrets.WATCHDOG_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
       - name: Build
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: ./build.sh _site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

@@ -40,8 +40,38 @@ next to wpsecadv:
 composer config -g repositories.wpsecadv-aliases composer https://generoi.github.io/wpsecadv-aliases --no-interaction
 ```
 
-`packages.json` lists only the aliased names in `available-packages`, so
-Composer asks this repository about nothing else.
+`packages.json` lists only the aliased and changelog-watched mirrors in
+`available-packages`, so Composer asks this repository about nothing else.
+
+## Changelog advisories
+
+Some premium plugins have no advisory source at all: no Wordfence slug of
+their own and no free plugin to alias. The build finds them by itself: every
+non-archived repo in the org whose `build.yml` uses
+`github-action-update-plugins` is a mirror, its `composer.json` gives the
+package name, and mirrors that wpsecadv already answers or that are in
+`aliases.json` are skipped. A new mirror is picked up on the next build.
+
+For each remaining mirror the build reads its GitHub releases (the update job
+copies the vendor's changelog into the release notes). A release whose notes
+mention a security fix ("security", "XSS", "CSRF", "vulnerab", Finnish
+"tietoturva", …) becomes an advisory:
+
+- `advisoryId`: `GENERO-CHANGELOG/<mirror>/<version>`
+- `affectedVersions`: `<<version>`
+- `title`: the package, the version and the first matching changelog line
+- `link`: the mirror's GitHub release
+- `severity` and `cve`: `null`, since the changelog says neither
+
+This only catches fixes the vendor labels. A blank or vague changelog gives
+nothing, so it narrows the gap rather than closing it.
+
+A release that matches but isn't a security fix goes in
+`changelog-ignore.json`, e.g. `{"generoi/example-pro": ["2.1.0"]}`. That file
+holds exceptions only; there is no list of mirrors to maintain.
+
+The mirrors are private, so the build needs `GH_TOKEN` with read access to
+them: in CI a `genero-watchdog-bot` token, locally your own `gh` login.
 
 ## Adding an alias
 
