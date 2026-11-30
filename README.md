@@ -40,8 +40,33 @@ next to wpsecadv:
 composer config -g repositories.wpsecadv-aliases composer https://generoi.github.io/wpsecadv-aliases --no-interaction
 ```
 
-`packages.json` lists only the aliased names in `available-packages`, so
-Composer asks this repository about nothing else.
+`packages.json` lists only the aliased and changelog-watched names in
+`available-packages`, so Composer asks this repository about nothing else.
+
+## Changelog advisories
+
+Some premium plugins have no advisory source at all: no Wordfence slug of
+their own and no free plugin to alias. For those, `changelog.json` lists our
+mirror, and the build reads its GitHub releases (each mirror's update job
+copies the vendor's changelog into the release notes). A release whose notes
+mention a security fix ("security", "XSS", "CSRF", "vulnerab", Finnish
+"tietoturva", …) becomes an advisory:
+
+- `advisoryId`: `GENERO-CHANGELOG/<mirror>/<version>`
+- `affectedVersions`: `<<version>`
+- `title`: the package, the version and the first matching changelog line
+- `link`: the mirror's GitHub release
+- `severity` and `cve`: `null`, since the changelog says neither
+
+This only catches fixes the vendor labels. A blank or vague changelog gives
+nothing, so it narrows the gap rather than closing it.
+
+Add a mirror when step 1 above returns 404 and step 2 finds no alias. A
+release that matches but isn't a security fix goes in its package's list in
+`changelog.json`, e.g. `"generoi/example-pro": ["2.1.0"]`.
+
+The mirrors are private, so the build needs `GH_TOKEN` with read access to
+them: in CI a `genero-watchdog-bot` token, locally your own `gh` login.
 
 ## Adding an alias
 
