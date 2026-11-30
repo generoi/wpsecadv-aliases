@@ -67,6 +67,11 @@ Current aliases and why each is safe:
   security fixes to both at the same version (CVE-2026-125033: vulnerable in
   both at 4.15.1, fixed in both at 4.16.0), so free ranges have held so far,
   but a Pro release missing from wordpress.org can fall outside them.
+- `generoi/custom-twitter-feeds-pro` → `wp-plugin/custom-twitter-feeds`: same
+  Smash Balloon pattern and the same caveat as Custom Facebook Feed. The
+  unauthenticated stored XSS reported for free `<=2.11.1` is fixed at 2.12.0 in
+  both (Pro's 2.12.0 notes: "Plugin security hardening"); Pro has extra
+  releases such as 2.12.1.
 
 An alias makes the nightly scan see advisories it couldn't before, so expect
 the affected sites' next scan to go red.
