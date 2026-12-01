@@ -85,9 +85,6 @@ Current aliases and why each is safe:
 
 - `generoi/polylang-pro` → `wp-plugin/polylang`: `polylang.php` loads the
   bundled `wpsyntex/polylang`, and both report the same version.
-- `generoi/wpdev-booking` → `wp-plugin/booking`: Booking Calendar Business is
-  the free plugin's code; its `WP_BK_VERSION_NUM` follows the wordpress.org
-  releases (10.10.2 on both).
 - `generoi/enhanced-media-library-pro` → `wp-plugin/enhanced-media-library`:
   PRO is the free plugin's tree at the same `EML_VERSION` plus a `pro/`
   directory; everything outside `pro/` is byte-identical (checked at 2.8.8).
@@ -102,6 +99,11 @@ Current aliases and why each is safe:
   unauthenticated stored XSS reported for free `<=2.11.1` is fixed at 2.12.0 in
   both (Pro's 2.12.0 notes: "Plugin security hardening"); Pro has extra
   releases such as 2.12.1.
+
+Not aliased: `generoi/wpdev-booking`. Up to 10.x it was Booking Calendar
+Business, the free plugin's code at the same version. Since 12.0 the paid
+edition is an add-on with its own version numbers, installed next to the free
+`wp-plugin/booking`, which wpsecadv already checks.
 
 An alias makes the nightly scan see advisories it couldn't before, so expect
 the affected sites' next scan to go red.
